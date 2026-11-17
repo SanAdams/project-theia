@@ -166,11 +166,13 @@
   },
   {
     "name": "Cinnamon Chip Muffins 4ct",
-    "CIC Code": "94988205"
+    "CIC Code": "94988205",
+    "label": "Cinnamon Chip Muffin"
   },
   {
     "name": "Almond Poppy Muffins 4ct",
-    "CIC Code": "94988870"
+    "CIC Code": "94988870",
+    "label": "Natural & Artificial Almond Flavored Poppy Seed Muffin"
   },
   {
     "name": "Raisin Bran Muffins 4ct",
@@ -203,7 +205,8 @@
   },
   {
     "name": "Bavarian Creme Turnovers",
-    "CIC Code": "94989129"
+    "CIC Code": "94989129",
+    "label": "Sugared Bavarian Creme Turnover"
   },
   {
     "name": "Mixed Berry Strudels",
@@ -319,7 +322,8 @@
   },
   {
     "name": "Rustic French Baguette",
-    "CIC Code": "94984519"
+    "CIC Code": "94984519",
+    "label": "Rustic French Baguette"
   },
   {
     "name": "Chocolate Chunk Cookies 3oz",
@@ -351,8 +355,9 @@
     "CIC Code": "94981502"
   },
   {
-    "name": "Marrionberry Pie 9in",
-    "CIC Code": "94981426"
+    "name": "Marionberry Pie 9in",
+    "CIC Code": "94981426",
+    "label": "9\" Marionberry Pie ES"
   },
   {
     "name": "Peach Pie 9in ",
@@ -370,7 +375,8 @@
   },
   {
     "name": "Multigrain Filone",
-    "CIC Code": "94987324"
+    "CIC Code": "94987324",
+    "label": "Multigrain Filone Bun"
   },
   {
     "name": "Izzio Rosemary & Garlic Focaccia",
@@ -402,7 +408,8 @@
   },
   {
     "name": "Rosemary & Olive Oil Par-baked Bread",
-    "CIC Code": "94989353"
+    "CIC Code": "94989353",
+    "label": "Rosemary & Olive Oil Loaf"
   },
   {
     "name": "Kalamata Green Olive Par-baked Bread",
@@ -460,7 +467,8 @@
   },
   {
     "name": "Cinnamon Sliced Loaf Cake",
-    "CIC Code": "94983242"
+    "CIC Code": "94983242",
+    "label": "Cinnamon Swirl Sliced Loaf Cake"
   },
   {
     "name": "Butter Sliced Loaf Cake",
@@ -484,7 +492,8 @@
   },
   {
     "name": "Bolillo Rolls",
-    "CIC Code": "94988546"
+    "CIC Code": "94988546",
+    "label": "4oz Bolillo Roll"
   },
   {
     "name": "(French) Hard Rolls",
@@ -536,7 +545,8 @@
   },
   {
     "name": "Kimberly Birthday Cake Frosted Cookies",
-    "CIC Code": "95101751"
+    "CIC Code": "95101751",
+    "label": "KB Birthday Cake Frosted Cookies"
   },
   {
     "name": "Peanut Butter Cookie",
@@ -570,7 +580,8 @@
 
   {
     "name": "St.Pierre Brioche Slider Buns",
-    "CIC Code": "94050189"
+    "CIC Code": "94050189",
+    "label":"Seattle Intl Pretzel Ham Buns 4s"
   },
   {
     "name": "St.Pierre Brioche Butter Waffles",
@@ -579,7 +590,8 @@
   },
   {
     "name": "ST.PIERRE ROLLS PRETZEL BRIOCHE 6 CT",
-    "CIC Code": "94050961"
+    "CIC Code": "94050961",
+    "label":""
   },
   {
     "name": "Fruity Marshmallow Crispy Bites",
@@ -592,7 +604,8 @@
   },
   {
     "name": " Marshmallow Crispy Bites",
-    "CIC Code": "94986137"
+    "CIC Code": "94986137",
+    "label": "Marshmallow Crispy Bites"
   },
   {
     "name": "Banana Nut Mini Muffins",
@@ -602,11 +615,6 @@
     "name": "Double Berry Mini Muffins",
     "CIC Code": "95150682",
     "label": "Double Berry Muffins"
-  },
-  {
-    "name": "Lemon Poppy Mini Muffins",
-    "CIC Code": "95150622",
-    "label": "Lemon Poppy Muffins"
   },
   {
     "name": "Wild Blueberry Mini Muffins",
@@ -753,7 +761,8 @@
   },
   {
     "name": "Schwartz Brothers Cinnamon Strussel Coffee Cake",
-    "CIC Code": "94986968"
+    "CIC Code": "94986968",
+    "label": "Cinnamon Strussel Coffee Cake"
   },
   {
     "name": "S Sel Original Naan",
@@ -791,7 +800,8 @@
   },
   {
     "name": "Seattle International Pretzel Hoagies",
-    "CIC Code": "94011135"
+    "CIC Code": "94011135",
+    "label": "Seattle Intl Pretzel Hoagie 4s"
   },
   {
     "name": "Seattle International Bavarian Pretzels",
@@ -875,7 +885,8 @@
   },
   {
     "name": "1/2 Sheet Cornbread",
-    "CIC Code": "94989164"
+    "CIC Code": "94989164",
+    "label": "Pain de Maïs Nature"
   },
   {
     "name": "Message Cookies",
@@ -1388,7 +1399,8 @@
   },
   {
     "name": "Lemon Blueberry Colossal Cake Slices",
-    "CIC Code": "94990833"
+    "CIC Code": "94990833",
+    "label": "Colossal Lemon Blueberry Cake"
   },
   {
     "name": "Yogurt Mousse Cake",
@@ -1431,7 +1443,8 @@
   },
   {
     "name": "Untopped Banana Cream Pie",
-    "CIC Code": "94988294"
+    "CIC Code": "94988294",
+    "label": "Banana Flavored Cream Pie"
   },
   {
     "name": "Untopped Chocolate Cream Pie",
@@ -1552,10 +1565,6 @@
     "label": "Chocolate Round Layer Cake 5\""
   },
   {
-    "name": "5in Carrot Cake Round",
-    "CIC Code": "94984394"
-  },
-  {
     "name": "Chuckanut Chocolate Truffle Cheesecake 3in",
     "CIC Code": "95023476"
   },
@@ -1630,7 +1639,8 @@
   },
   {
     "name": "La Rocca Dark Chocolate Truffle",
-    "CIC Code": "94989259"
+    "CIC Code": "94989259",
+    "label": "S08 Chocolate Truffle Cake"
   },
   {
     "name": "La Rocca Tiramisu Cake",
@@ -1783,8 +1793,9 @@
     "CIC Code": "95011908"
   },
   {
-    "name": "Apple Lattice Pie",
-    "CIC Code": "94986744"
+    "name": "Apple Lattice Pie 11in",
+    "CIC Code": "94986744",
+    "label": "11\" PB LT Apple Pie no label"
   },
   {
     "name": "Pumpkin Pie Pre-Baked 11in",
@@ -1792,7 +1803,8 @@
   },
   {
     "name": "Pumpkin Pie",
-    "CIC Code": "94989514"
+    "CIC Code": "94989514",
+    "label": " 8\" PB SS Pumpkin Pie no label"
   },
   {
     "name": "Pecan Pie",
@@ -1800,7 +1812,8 @@
   },
   {
     "name": "Sweet Potato Pie",
-    "CIC Code": "94982765"
+    "CIC Code": "94982765",
+    "label": " 8\" PB SS Sweet Potato Pie"
   },
   {
     "name": "White Pumpkin Pie",
@@ -1829,45 +1842,5 @@
   {
     "name": "4in Pecan Tart ",
     "CIC Code": "94988629"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 0",
-    "CIC Code": "95800267"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 4",
-    "CIC Code": "95800270"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 6",
-    "CIC Code": "95800271"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 8",
-    "CIC Code": "95800273"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 1",
-    "CIC Code": "95800266"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 2",
-    "CIC Code": "95800286"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 3",
-    "CIC Code": "95800287"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 5",
-    "CIC Code": "95800275"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 7",
-    "CIC Code": "95800272"
-  },
-  {
-    "name": "Larry & Terris Cake Topper 9",
-    "CIC Code": "95800274"
   }
 ]
