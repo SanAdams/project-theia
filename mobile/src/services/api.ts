@@ -4,6 +4,7 @@ import { Platform } from "react-native";
 import { InventoryItem } from "../../App";
 import {
   buildAuthHeaders,
+  joinAssetUrl,
   missingWebApiUrlWarning,
   resolveWebApiBaseUrl,
 } from "./apiConfig";
@@ -36,10 +37,16 @@ const client = axios.create({
   headers: AUTH_HEADERS,
 });
 
-// Resolves to the correct base URL for the current platform.
-// Use this when constructing URLs to backend assets (e.g. barcode images).
-export const resolvedApiBaseUrl =
+// Base URL for the current platform. Not exported on purpose: build asset URLs
+// with resolveAssetUrl, which leaves absolute (presigned S3) URLs untouched.
+const resolvedApiBaseUrl =
   Platform.OS === "web" ? WEB_API_BASE_URL : API_BASE_URL;
+
+// URL to load a backend image (crop or barcode) from: absolute http(s) URLs
+// pass through, relative /static/... paths get the platform's base URL.
+export function resolveAssetUrl(url: string): string {
+  return joinAssetUrl(url, resolvedApiBaseUrl);
+}
 
 export interface ScanResult {
   items: InventoryItem[];
