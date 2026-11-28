@@ -23,6 +23,7 @@ The code-block copy button on GitHub works well for steps 1–3.
 | P1–P4, B1, B2, B5, F1, A0, A4, A5, A6 | nothing, can start now                  |
 | B3, then B4                           | B2, in order (same file)                |
 | F2                                    | F1 (same session)                       |
+| F3                                    | F2; not on the critical path            |
 | A1, A2                                | A0 (runbook)                            |
 | A3                                    | A0, A1 (bucket name)                    |
 | A7                                    | A1 (bucket); not on the critical path   |
@@ -384,6 +385,7 @@ PR opened and linked to this card
 ```text
 F1 · Read backend URL and API key from env on web
 F2 · Handle absolute image URLs in the results screens
+F3 · Add component tests for the results screens
 ```
 
 ### F1 · Read backend URL and API key from env on web
@@ -444,6 +446,51 @@ resolveAssetUrl helper
 Used in CropGalleryModal and ResultsScreen
 tsc + npm run build pass
 Local scan shows barcodes and crops
+PR opened and linked to this card
+```
+
+### F3 · Add component tests for the results screens
+
+Labels: `Agent`, `Front end` · Depends on: F2 merged. Not on the critical path.
+
+Description
+
+```text
+Read "Shared context" in docs/deploy/TASKS.md first.
+
+Context: mobile tests run under plain `node --test`, which can't load React Native, so nothing tests what the screens render. F2 added mobile/src/assetUrlCallSites.test.ts as a stopgap: it reads the .tsx source as text to check that image URIs go through resolveAssetUrl. This card replaces it with real component tests.
+
+Scope: component tests catch logic bugs (wrong props, wrong URL, conditional rendering). They do NOT catch layout or visibility bugs: no layout engine runs, so the React Native Web flexbox gotchas in CLAUDE.md are out of scope. Those need browser tests (e.g. Playwright against the web build), which would be a separate card.
+
+Do:
+- Add jest-expo (the version matching Expo SDK 54, installed with `npx expo install`), jest, and @testing-library/react-native as devDependencies.
+- Jest config: preset jest-expo, testMatch limited to **/*.test.tsx so it does not pick up the node:test files (*.test.ts).
+- Scripts: `test:components` runs jest; `npm test` runs both the node tests and jest. Keep the node:test suite as it is.
+- Tests: set EXPO_PUBLIC_* vars in the test file before importing api.ts, or mock ../services/api. For ResultsScreen, mock @react-navigation/native's useRoute/useNavigation and @react-navigation/elements' useHeaderHeight (or render it in a NavigationContainer).
+- CropGalleryModal:
+  - One Image per crop URL. A relative /static URL gets the base prefixed. A presigned https URL with query string is passed through byte-for-byte.
+  - Page counter shown only with more than one crop.
+  - Close button calls onClose.
+- ResultsScreen:
+  - Barcode cell: relative URL is prefixed, absolute URL is unchanged, and null or missing shows no Image.
+  - Gallery button is disabled when crop_image_urls is empty and opens the modal with that item's crops otherwise.
+  - Pagination: 10 items per page, and the next/previous controls clamp at the ends.
+- Delete mobile/src/assetUrlCallSites.test.ts once these cover the same ground.
+
+Files: mobile/package.json, mobile/package-lock.json, mobile/jest.config.js (new), mobile/src/components/CropGalleryModal.test.tsx (new), mobile/src/screens/ResultsScreen.test.tsx (new), mobile/src/assetUrlCallSites.test.ts (delete)
+
+Done when: npm test runs both suites and passes on a fresh clone with no .env; npx tsc --noEmit and npm run build still pass; breaking a call site on purpose (e.g. dropping resolveAssetUrl for a presigned URL) fails a component test.
+```
+
+Checklist
+
+```text
+jest-expo + @testing-library/react-native installed (SDK 54 versions)
+Jest limited to *.test.tsx; npm test runs node tests and jest
+CropGalleryModal tests (URLs, counter, close)
+ResultsScreen tests (barcode URLs, null barcode, gallery button, pagination)
+Deliberately broken call site fails a test
+assetUrlCallSites.test.ts removed
 PR opened and linked to this card
 ```
 
