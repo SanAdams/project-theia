@@ -48,3 +48,13 @@ export function buildAuthHeaders(
   const key = apiKey?.trim();
   return key ? { "X-API-Key": key } : {};
 }
+
+// Full URL for a backend image (crop or barcode). With S3 storage the backend
+// returns absolute presigned URLs, which must be used untouched (any change
+// breaks the signature). Local storage returns /static/... paths, which are
+// relative to the backend, so they get the base prefixed.
+export function joinAssetUrl(url: string, baseUrl: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  const path = url.startsWith("/") ? url : `/${url}`;
+  return `${baseUrl.replace(/\/+$/, "")}${path}`;
+}
