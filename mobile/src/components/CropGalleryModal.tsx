@@ -11,7 +11,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { resolvedApiBaseUrl } from "../services/api";
+import { resolveAssetUrl } from "../services/api";
 
 interface Props {
   visible: boolean;
@@ -73,7 +73,7 @@ export default function CropGalleryModal({
             {cropUrls.map((url, i) => (
               <Image
                 key={i}
-                source={{ uri: `${resolvedApiBaseUrl}${url}` }}
+                source={{ uri: resolveAssetUrl(url) }}
                 style={{ width, height: "100%" }}
                 resizeMode="contain"
               />

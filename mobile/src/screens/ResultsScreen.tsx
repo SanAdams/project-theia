@@ -14,7 +14,7 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import { StackNavigationProp } from "@react-navigation/stack";
 import { Ionicons } from "@expo/vector-icons";
 import { RootStackParamList, InventoryItem } from "../../App";
-import { resolvedApiBaseUrl } from "../services/api";
+import { resolveAssetUrl } from "../services/api";
 import CropGalleryModal from "../components/CropGalleryModal";
 
 type ResultsRouteProp = RouteProp<RootStackParamList, "Results">;
@@ -104,9 +104,7 @@ export default function ResultsScreen() {
             <View style={styles.barcodeCell}>
               {item.barcode_image_url ? (
                 <Image
-                  source={{
-                    uri: `${resolvedApiBaseUrl}${item.barcode_image_url}`,
-                  }}
+                  source={{ uri: resolveAssetUrl(item.barcode_image_url) }}
                   style={styles.barcodeImage}
                   resizeMode="contain"
                 />
