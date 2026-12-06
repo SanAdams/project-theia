@@ -1,0 +1,14 @@
+{
+  "Rules": [
+    {
+      "ID": "expire-crops-after-1-day",
+      "Status": "Enabled",
+      "Filter": {
+        "Prefix": "crops/"
+      },
+      "Expiration": {
+        "Days": 1
+      }
+    }
+  ]
+}
