@@ -156,7 +156,7 @@ describe("joinAssetUrl", () => {
   // Shape of a real boto3 presigned GET (virtual-hosted, SigV4). Percent-encoded
   // credential and & separators must survive untouched or the signature breaks.
   const PRESIGNED =
-    "https://theia-images.s3.us-west-2.amazonaws.com/crops/crop_20261127_101500_000001_00_00000001.jpg" +
+    "https://snapscan-images.s3.us-west-2.amazonaws.com/crops/crop_20261127_101500_000001_00_00000001.jpg" +
     "?X-Amz-Algorithm=AWS4-HMAC-SHA256" +
     "&X-Amz-Credential=ASIAEXAMPLE%2F20261127%2Fus-west-2%2Fs3%2Faws4_request" +
     "&X-Amz-Date=20261127T101500Z&X-Amz-Expires=3600" +
@@ -170,7 +170,7 @@ describe("joinAssetUrl", () => {
     });
 
     test("http:// URL (e.g. MinIO or localstack)", () => {
-      const url = "http://localhost:9000/theia/barcodes/00000001.png";
+      const url = "http://localhost:9000/snapscan/barcodes/00000001.png";
       assert.equal(joinAssetUrl(url, LOCAL), url);
     });
 

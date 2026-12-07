@@ -81,9 +81,9 @@ which doesn't exist on Amplify, and an HTTPS page can't call an `http://` backen
 | --------------------- | ------------------------------------------------------------------------ |
 | S3 key layout         | `crops/<filename>.jpg`, `barcodes/<cic>.png`                             |
 | Health check          | `GET /health` → `200 {"status": "ok"}`, no auth                          |
-| ECR repository        | `theia-backend`                                                          |
+| ECR repository        | `snapscan-backend`                                                          |
 | Container port        | `8000`                                                                   |
-| IAM roles             | `theia-task-role`, `theia-execution-role`, `theia-github-deploy-role`    |
+| IAM roles             | `snapscan-task-role`, `snapscan-execution-role`, `snapscan-github-deploy-role`    |
 | GitHub repo variables | `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `ECR_REPOSITORY`, `ECS_SERVICE_ARN` |
 
 **Unverified Express Mode details:** the health-check, port, env-var and min-task fields, and the exact CLI
@@ -181,7 +181,7 @@ Link agent PRs to their cards so each card shows PR status (open/merged).
 
 1. Board → Power-Ups → Add Power-Ups → search "GitHub" → Add the official one.
 2. Power-Up settings (gear) → Authorize account → sign in to GitHub → Authorize Trello.
-3. On a card: GitHub (in the card's Power-Ups section) → Attach Pull Request → SanAdams/project-theia → pick the PR. Pasting a PR URL as an attachment also works.
+3. On a card: GitHub (in the card's Power-Ups section) → Attach Pull Request → SanAdams/snap-and-scan → pick the PR. Pasting a PR URL as an attachment also works.
 
 Trello's menu labels may differ slightly from these.
 
@@ -230,7 +230,7 @@ Files: backend/Dockerfile (new), backend/.dockerignore (new), backend/main.py, b
 
 Done when:
 - pytest passes, including a /health test.
-- If Docker is available: docker build -t theia-backend backend/ succeeds, and docker run -p 8000:8000 theia-backend serves /health with 200. If Docker isn't available, say so in the PR and C1's CI build will be the first real build.
+- If Docker is available: docker build -t snapscan-backend backend/ succeeds, and docker run -p 8000:8000 snapscan-backend serves /health with 200. If Docker isn't available, say so in the PR and C1's CI build will be the first real build.
 - The image contains no .env, PDF, or barcode images.
 ```
 
@@ -527,8 +527,8 @@ Do:
 - infrastructure/policies/:
   - task-role.json: rekognition:DetectLabels and rekognition:DetectText on "*"; s3:PutObject and s3:GetObject on arn:aws:s3:::<BUCKET>/crops/*; s3:GetObject on arn:aws:s3:::<BUCKET>/barcodes/*; s3:ListBucket on arn:aws:s3:::<BUCKET> with Condition s3:prefix "barcodes/*" (and "barcodes/").
   - task-role-trust.json: ecs-tasks.amazonaws.com.
-  - github-deploy-trust.json: OIDC provider token.actions.githubusercontent.com, aud sts.amazonaws.com, sub exactly repo:SanAdams/project-theia:ref:refs/heads/master.
-  - github-deploy-role.json: ecr:GetAuthorizationToken on "*"; push actions (BatchCheckLayerAvailability, InitiateLayerUpload, UploadLayerPart, CompleteLayerUpload, PutImage, BatchGetImage) on the theia-backend repo ARN; the ECS action(s) needed to update the Express Mode service (from P2 notes, else mark TODO); iam:PassRole on theia-task-role and theia-execution-role with Condition iam:PassedToService = ecs-tasks.amazonaws.com.
+  - github-deploy-trust.json: OIDC provider token.actions.githubusercontent.com, aud sts.amazonaws.com, sub exactly repo:SanAdams/snap-and-scan:ref:refs/heads/master.
+  - github-deploy-role.json: ecr:GetAuthorizationToken on "*"; push actions (BatchCheckLayerAvailability, InitiateLayerUpload, UploadLayerPart, CompleteLayerUpload, PutImage, BatchGetImage) on the snapscan-backend repo ARN; the ECS action(s) needed to update the Express Mode service (from P2 notes, else mark TODO); iam:PassRole on snapscan-task-role and snapscan-execution-role with Condition iam:PassedToService = ecs-tasks.amazonaws.com.
   - s3-lifecycle.json: expire objects under crops/ after 1 day.
   - ecr-lifecycle.json: keep the last 10 images.
 - Mark anything that depends on unverified Express Mode details as "VERIFY IN CONSOLE".
@@ -564,7 +564,7 @@ Done when: the bucket exists in us-west-2 with all public access blocked, the li
 Checklist
 
 ```text
-Create bucket in us-west-2 (name like theia-images-<something unique>), Block all public access ON
+Create bucket in us-west-2 (name like snapscan-images-<something unique>), Block all public access ON
 Lifecycle rule: prefix crops/, expire current versions after 1 day
 Create folder barcodes/ and upload every PNG from backend/static/barcodes
 Spot-check one key: barcodes/00000001.png
@@ -580,13 +580,13 @@ Description
 ```text
 The private registry the pipeline pushes images to. Follow docs/deploy/RUNBOOK.md.
 
-Done when: a private repository named theia-backend exists in us-west-2 with a lifecycle policy that keeps the last 10 images.
+Done when: a private repository named snapscan-backend exists in us-west-2 with a lifecycle policy that keeps the last 10 images.
 ```
 
 Checklist
 
 ```text
-Create private repo theia-backend (us-west-2)
+Create private repo snapscan-backend (us-west-2)
 Add lifecycle policy: keep last 10 images
 Record the repository URI
 ```
@@ -601,16 +601,16 @@ Description
 The roles the service runs with. Follow docs/deploy/RUNBOOK.md and infrastructure/policies/.
 
 Done when these exist:
-- theia-task-role: what the app itself may do (Rekognition x2, crops read/write, barcodes read/list)
-- theia-execution-role: lets ECS pull the image and write logs (AWS managed policy AmazonECSTaskExecutionRolePolicy only)
+- snapscan-task-role: what the app itself may do (Rekognition x2, crops read/write, barcodes read/list)
+- snapscan-execution-role: lets ECS pull the image and write logs (AWS managed policy AmazonECSTaskExecutionRolePolicy only)
 - the infrastructure role Express Mode asks for (the console may offer to create it; see P2 notes)
 ```
 
 Checklist
 
 ```text
-theia-task-role with task-role.json (bucket name filled in)
-theia-execution-role with AmazonECSTaskExecutionRolePolicy
+snapscan-task-role with task-role.json (bucket name filled in)
+snapscan-execution-role with AmazonECSTaskExecutionRolePolicy
 Express Mode infrastructure role
 Record all three role ARNs
 ```
@@ -774,17 +774,17 @@ Description
 ```text
 Lets the workflow assume an AWS role without stored keys, but only from the master branch of this repo. Follow docs/deploy/RUNBOOK.md and infrastructure/policies/github-deploy-*.json.
 
-Done when: the OIDC provider and theia-github-deploy-role exist (trust restricted to repo:SanAdams/project-theia:ref:refs/heads/master), and the repo variables are set. GitHub → Settings → Secrets and variables → Actions → Variables tab.
+Done when: the OIDC provider and snapscan-github-deploy-role exist (trust restricted to repo:SanAdams/snap-and-scan:ref:refs/heads/master), and the repo variables are set. GitHub → Settings → Secrets and variables → Actions → Variables tab.
 ```
 
 Checklist
 
 ```text
 IAM → Identity providers → add OpenID Connect provider token.actions.githubusercontent.com, audience sts.amazonaws.com
-Create theia-github-deploy-role with the trust + permissions policies
+Create snapscan-github-deploy-role with the trust + permissions policies
 Repo variable AWS_REGION = us-west-2
 Repo variable AWS_DEPLOY_ROLE_ARN = <role ARN>
-Repo variable ECR_REPOSITORY = theia-backend
+Repo variable ECR_REPOSITORY = snapscan-backend
 Leave ECS_SERVICE_ARN unset for now (set in L3)
 ```
 
@@ -812,7 +812,7 @@ Description
 ```text
 Merge order: B1 → B2 → B3 → B4, then B5 and C1. The merge to master triggers the workflow, which tests, builds and pushes the image. The deploy step is skipped because ECS_SERVICE_ARN is unset.
 
-Done when: the Actions run is green and ECR theia-backend has an image tagged with the merge commit's SHA.
+Done when: the Actions run is green and ECR snapscan-backend has an image tagged with the merge commit's SHA.
 ```
 
 Checklist

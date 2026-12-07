@@ -1,4 +1,4 @@
-# Architecture — Project Theia Recognition Pipeline
+# Architecture — Snap and Scan Recognition Pipeline
 
 ## Overview
 

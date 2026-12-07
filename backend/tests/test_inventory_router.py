@@ -150,7 +150,7 @@ class _FakeS3:
 
 
 def _use_s3(monkeypatch, fake):
-    monkeypatch.setenv("IMAGES_BUCKET", "theia-images")
+    monkeypatch.setenv("IMAGES_BUCKET", "snapscan-images")
     monkeypatch.setattr(storage, "_get_s3", lambda: fake)
     monkeypatch.setattr(storage, "_barcode_cics", None)
 

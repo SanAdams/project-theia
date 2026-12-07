@@ -30,7 +30,7 @@ export default function App() {
           <Stack.Screen
             name="Camera"
             component={CameraScreen}
-            options={{ title: "Project Theia" }}
+            options={{ title: "Snap and Scan" }}
           />
           <Stack.Screen
             name="Results"

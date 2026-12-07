@@ -61,7 +61,7 @@ def s3(monkeypatch):
             "barcodes/333.png",
         ]
     )
-    monkeypatch.setenv("IMAGES_BUCKET", "theia-images")
+    monkeypatch.setenv("IMAGES_BUCKET", "snapscan-images")
     monkeypatch.setattr(storage, "_get_s3", lambda: fake)
     return fake
 
@@ -73,7 +73,7 @@ def test_s3_save_crop_puts_object_and_returns_presigned_url(s3):
     url = storage.save_crop("crop_1.jpg", b"jpegbytes")
     assert s3.puts == [
         {
-            "Bucket": "theia-images",
+            "Bucket": "snapscan-images",
             "Key": "crops/crop_1.jpg",
             "Body": b"jpegbytes",
             "ContentType": "image/jpeg",
@@ -81,7 +81,7 @@ def test_s3_save_crop_puts_object_and_returns_presigned_url(s3):
     ]
     assert url == "https://signed/crops/crop_1.jpg?exp=3600"
     assert s3.presigns[0][0] == "get_object"
-    assert s3.presigns[0][1] == {"Bucket": "theia-images", "Key": "crops/crop_1.jpg"}
+    assert s3.presigns[0][1] == {"Bucket": "snapscan-images", "Key": "crops/crop_1.jpg"}
 
 
 def test_s3_presigned_ttl_is_configurable(s3, monkeypatch):
