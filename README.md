@@ -1,4 +1,4 @@
-# Project Theia
+# Snap and Scan
 
 Inventory scanning powered by computer vision. Point your Android phone at a freezer full of boxes and get an instant tally by product.
 
@@ -13,7 +13,7 @@ Inventory scanning powered by computer vision. Point your Android phone at a fre
 ## Structure
 
 ```
-project-theia/
+snap-and-scan/
 ├── mobile/         # React Native (Expo) app — Android-first, iOS-ready
 ├── backend/        # Python FastAPI backend
 └── infrastructure/ # AWS setup notes

@@ -30,11 +30,11 @@ Keep these in a private note (not in the repo). Later steps need them.
 | ---------------------------- | ----------- | ------- |
 | Bucket name                  | A1          | A3, L2  |
 | ECR repository URI           | A2          | L2      |
-| `theia-task-role` ARN        | A3          | L2      |
-| `theia-execution-role` ARN   | A3          | L2      |
+| `snapscan-task-role` ARN        | A3          | L2      |
+| `snapscan-execution-role` ARN   | A3          | L2      |
 | Infrastructure role ARN      | A3 or L2    | L2      |
 | OIDC provider ARN            | C2          | (check) |
-| `theia-github-deploy-role` ARN | C2        | C2 repo variable |
+| `snapscan-github-deploy-role` ARN | C2        | C2 repo variable |
 | Service URL                  | L2          | L4, L5  |
 | Service ARN                  | L2          | L3      |
 | Task definition family name  | L2          | L3 (optional tightening) |
@@ -45,7 +45,7 @@ Keep these in a private note (not in the repo). Later steps need them.
 
 1. **S3 → Create bucket.**
    - Bucket type: **General purpose**. Region: **us-west-2**.
-   - Name: `theia-images-<something unique>` (bucket names are global, so add a suffix).
+   - Name: `snapscan-images-<something unique>` (bucket names are global, so add a suffix).
    - Object Ownership: **ACLs disabled** (default).
    - **Block all public access: ON** (default). Leave all four boxes ticked.
    - Versioning: **Disable** (default). Encryption: **SSE-S3** (default).
@@ -68,35 +68,35 @@ Keep these in a private note (not in the repo). Later steps need them.
 ## A2 · ECR repository
 
 1. **ECR → Private registry → Repositories → Create repository.**
-   - Name: `theia-backend`.
+   - Name: `snapscan-backend`.
    - Image tag mutability: **Mutable** (default). Re-running the workflow on the same commit pushes the same `:<sha>` tag
      again, and with Immutable that push would fail.
    - Encryption: AES-256 (default). **Create.**
-2. **Lifecycle policy:** open `theia-backend` → **Lifecycle Policy** (left menu or Actions) → **Create rule**:
+2. **Lifecycle policy:** open `snapscan-backend` → **Lifecycle Policy** (left menu or Actions) → **Create rule**:
    - Priority `1`, description "Keep the last 10 images", Image status **Any**, Match criteria **Image count more than** `10` → **Save**.
    - Or edit as JSON and paste [ecr-lifecycle.json](../../infrastructure/policies/ecr-lifecycle.json).
 
-**Record:** repository URI (`<ACCOUNT_ID>.dkr.ecr.us-west-2.amazonaws.com/theia-backend`).
+**Record:** repository URI (`<ACCOUNT_ID>.dkr.ecr.us-west-2.amazonaws.com/snapscan-backend`).
 
 ## A3 · IAM roles
 
-### theia-task-role (what the app may do)
+### snapscan-task-role (what the app may do)
 
 1. **IAM → Roles → Create role → Custom trust policy** → paste
    [task-role-trust.json](../../infrastructure/policies/task-role-trust.json) → **Next**.
-2. Skip adding permissions → **Next** → Role name `theia-task-role` → **Create role**.
+2. Skip adding permissions → **Next** → Role name `snapscan-task-role` → **Create role**.
 3. Open the role → **Add permissions → Create inline policy → JSON** → paste
    [task-role.json](../../infrastructure/policies/task-role.json) with `<BUCKET>` replaced (3 places) → **Next** →
-   name `theia-task-permissions` → **Create policy**.
+   name `snapscan-task-permissions` → **Create policy**.
 
 The policy allows Rekognition DetectLabels/DetectText, read/write on `crops/*`, and read/list on `barcodes/`. Nothing else in the
 bucket. In particular, nothing under `eval-data/` (card A7).
 
-### theia-execution-role (lets ECS pull the image and write logs)
+### snapscan-execution-role (lets ECS pull the image and write logs)
 
 1. **IAM → Roles → Create role → AWS service** → Service: **Elastic Container Service** → Use case:
    **Elastic Container Service Task** → **Next**. This sets the same trust as task-role-trust.json.
-2. Attach **AmazonECSTaskExecutionRolePolicy** only → **Next** → name `theia-execution-role` → **Create role**.
+2. Attach **AmazonECSTaskExecutionRolePolicy** only → **Next** → name `snapscan-execution-role` → **Create role**.
 
 ### Express Mode infrastructure role
 
@@ -117,17 +117,17 @@ Express Mode needs a third role that lets ECS manage the load balancer, networki
    - **Add provider.** Record its ARN. It should be `arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com`.
 2. **IAM → Roles → Create role → Custom trust policy** → paste
    [github-deploy-trust.json](../../infrastructure/policies/github-deploy-trust.json) with `<ACCOUNT_ID>` replaced.
-   It only trusts the `master` branch of `SanAdams/project-theia`, so PRs and forks can't assume it. **Next.**
-3. Skip permissions → name `theia-github-deploy-role` → **Create role**.
+   It only trusts the `master` branch of `SanAdams/snap-and-scan`, so PRs and forks can't assume it. **Next.**
+3. Skip permissions → name `snapscan-github-deploy-role` → **Create role**.
 4. Open it → **Add permissions → Create inline policy → JSON** → paste
    [github-deploy-role.json](../../infrastructure/policies/github-deploy-role.json) with `<ACCOUNT_ID>` replaced (4 places) →
-   name `theia-github-deploy-permissions` → **Create policy**.
-   - The PassRole statement names `theia-task-role` and `theia-execution-role`, so do A3 first.
+   name `snapscan-github-deploy-permissions` → **Create policy**.
+   - The PassRole statement names `snapscan-task-role` and `snapscan-execution-role`, so do A3 first.
    - `UpdateExpressService` covers any service in the `default` cluster for now. L3 narrows it to your one service.
 5. **GitHub → repo → Settings → Secrets and variables → Actions → Variables tab → New repository variable**:
    - `AWS_REGION` = `us-west-2`
-   - `AWS_DEPLOY_ROLE_ARN` = the `theia-github-deploy-role` ARN
-   - `ECR_REPOSITORY` = `theia-backend`
+   - `AWS_DEPLOY_ROLE_ARN` = the `snapscan-github-deploy-role` ARN
+   - `ECR_REPOSITORY` = `snapscan-backend`
    - Leave `ECS_SERVICE_ARN` **unset** for now (L3 sets it).
 
 **Record:** OIDC provider ARN, deploy role ARN.
@@ -141,12 +141,12 @@ Needs: L1 (an image tagged `:<SHA>` in ECR), A1, A3, A4 (the API key).
 
    | Field | Value |
    | ----- | ----- |
-   | Image URI | `<ACCOUNT_ID>.dkr.ecr.us-west-2.amazonaws.com/theia-backend:<SHA>` |
+   | Image URI | `<ACCOUNT_ID>.dkr.ecr.us-west-2.amazonaws.com/snapscan-backend:<SHA>` |
    | Container port | `8000` |
    | Health check path | `/health` (VERIFY IN CONSOLE: the form's default, in case it resets) |
    | CPU / memory | 1 vCPU / 2 GB (VERIFY IN CONSOLE: confirm the combo is offered) |
-   | Task role | `theia-task-role` |
-   | Execution role | `theia-execution-role` |
+   | Task role | `snapscan-task-role` |
+   | Execution role | `snapscan-execution-role` |
    | Infrastructure role | from A3, or let the form create it |
    | Autoscaling | min `1`, max `2` (caps runaway cost) |
 
@@ -179,7 +179,7 @@ How a deploy works (confirmed from the AWS docs, see EXPRESS_MODE_NOTES.md): the
 
 Steps:
 
-1. **Narrow the deploy role** (IAM → `theia-github-deploy-role` → the inline policy → Edit):
+1. **Narrow the deploy role** (IAM → `snapscan-github-deploy-role` → the inline policy → Edit):
    - In `UpdateExpressService`, replace `service/default/*` with your exact `<SERVICE_ARN>`.
    - Optional, tighter: add a condition so only your task definition family can be deployed:
 

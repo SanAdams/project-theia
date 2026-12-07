@@ -4,14 +4,14 @@ Paste-ready JSON for the production AWS setup. Step-by-step console instructions
 
 | File | What it is | Card |
 | ---- | ---------- | ---- |
-| `task-role.json` | Permissions for `theia-task-role`: Rekognition DetectLabels/DetectText, read/write `crops/*`, read/list `barcodes/` | A3 |
-| `task-role-trust.json` | Trust for `theia-task-role` (and `theia-execution-role`): ECS tasks only | A3 |
-| `github-deploy-trust.json` | Trust for `theia-github-deploy-role`: GitHub OIDC, `master` of `SanAdams/project-theia` only | C2 |
-| `github-deploy-role.json` | Permissions for `theia-github-deploy-role`: push to `theia-backend`, register a task definition, update the Express service, pass the two task roles to ECS | C2 |
+| `task-role.json` | Permissions for `snapscan-task-role`: Rekognition DetectLabels/DetectText, read/write `crops/*`, read/list `barcodes/` | A3 |
+| `task-role-trust.json` | Trust for `snapscan-task-role` (and `snapscan-execution-role`): ECS tasks only | A3 |
+| `github-deploy-trust.json` | Trust for `snapscan-github-deploy-role`: GitHub OIDC, `master` of `SanAdams/snap-and-scan` only | C2 |
+| `github-deploy-role.json` | Permissions for `snapscan-github-deploy-role`: push to `snapscan-backend`, register a task definition, update the Express service, pass the two task roles to ECS | C2 |
 | `s3-lifecycle.json` | Bucket lifecycle: expire `crops/` after 1 day (barcodes are kept) | A1 |
 | `ecr-lifecycle.json` | Repository lifecycle: keep the last 10 images | A2 |
 
-`theia-execution-role` uses the AWS-managed `AmazonECSTaskExecutionRolePolicy`, so it has no permissions file here.
+`snapscan-execution-role` uses the AWS-managed `AmazonECSTaskExecutionRolePolicy`, so it has no permissions file here.
 
 ## Placeholders
 

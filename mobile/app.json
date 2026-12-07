@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Project Theia",
-    "slug": "project-theia",
+    "name": "Snap and Scan",
+    "slug": "snap-and-scan",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
-      "package": "com.projecttheia.app",
+      "package": "com.snapandscan.app",
       "permissions": ["CAMERA", "READ_MEDIA_IMAGES", "READ_EXTERNAL_STORAGE"]
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.projecttheia.app",
+      "bundleIdentifier": "com.snapandscan.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "Project Theia needs camera access to photograph inventory boxes.",
-        "NSPhotoLibraryUsageDescription": "Project Theia needs photo library access to upload inventory images."
+        "NSCameraUsageDescription": "Snap and Scan needs camera access to photograph inventory boxes.",
+        "NSPhotoLibraryUsageDescription": "Snap and Scan needs photo library access to upload inventory images."
       }
     },
     "plugins": ["expo-camera", "expo-image-picker", "expo-media-library"]
