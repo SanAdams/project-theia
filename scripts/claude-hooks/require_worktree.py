@@ -7,7 +7,7 @@ Each session should work in its own linked worktree instead (see CLAUDE.md).
 Exit code 2 blocks the tool call and shows stderr to Claude; 0 allows it. Any unexpected
 problem (bad input, git missing) allows the call: this guardrail must never wedge a session.
 
-Escape hatch: set THEIA_ALLOW_MAIN_EDIT=1 (e.g. in .claude/settings.local.json "env").
+Escape hatch: set SNAPSCAN_ALLOW_MAIN_EDIT=1 (e.g. in .claude/settings.local.json "env").
 """
 
 import json
@@ -19,10 +19,10 @@ from pathlib import Path
 BLOCK_MESSAGE = """Blocked: {path} is in the main checkout ({top}).
 Other Claude sessions share this folder and its branch, so edit from your own worktree:
 
-  git fetch && git worktree add -b deploy/<card-id>-<slug> ../theia-<card-id> origin/master
+  git fetch && git worktree add -b deploy/<card-id>-<slug> ../snapscan-<card-id> origin/master
 
-then work inside ../theia-<card-id> (see "Parallel sessions" in CLAUDE.md).
-To allow main-checkout edits deliberately, set THEIA_ALLOW_MAIN_EDIT=1."""
+then work inside ../snapscan-<card-id> (see "Parallel sessions" in CLAUDE.md).
+To allow main-checkout edits deliberately, set SNAPSCAN_ALLOW_MAIN_EDIT=1."""
 
 
 def _target_path(payload: dict) -> Path | None:
@@ -62,7 +62,7 @@ def _git_dirs(directory: Path) -> tuple[Path, Path, str] | None:
 
 
 def main() -> int:
-    if os.environ.get("THEIA_ALLOW_MAIN_EDIT") == "1":
+    if os.environ.get("SNAPSCAN_ALLOW_MAIN_EDIT") == "1":
         return 0
     try:
         payload = json.load(sys.stdin)
