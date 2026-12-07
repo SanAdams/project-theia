@@ -8,7 +8,7 @@ if ($procs) {
         Write-Host "Stopping $($_.Name) (PID $($_.ProcessId)): $($_.CommandLine.Substring(0, [Math]::Min(80, $_.CommandLine.Length)))"
         Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue
     }
-    Write-Host 'Theia stopped.'
+    Write-Host 'Snap and Scan stopped.'
 } else {
-    Write-Host 'No Theia processes found.'
+    Write-Host 'No Snap and Scan processes found.'
 }
