@@ -1,7 +1,8 @@
-import { useRef, useState } from "react";
-import type { InventoryItem } from "../types.ts";
+import { useEffect, useRef, useState } from "react";
+import type { InventoryItem, ScanResult } from "../types.ts";
 import { scanImage } from "../lib/api.ts";
 import { mergeResults } from "../lib/mergeResults.ts";
+import { splitSettled } from "../lib/scanBatch.ts";
 
 type Props = { onResults(items: InventoryItem[], total: number): void };
 
@@ -13,46 +14,62 @@ function isHeic(file: File): boolean {
   return /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
 }
 
+function revoke(photos: QueuedPhoto[]) {
+  for (const p of photos) if (p.previewUrl) URL.revokeObjectURL(p.previewUrl);
+}
+
 export default function CameraScreen({ onResults }: Props) {
   const [queue, setQueue] = useState<QueuedPhoto[]>([]);
+  // Results from photos that already scanned in a batch where others failed:
+  // only the failed photos are retried, and these are merged in at the end.
+  const [scanned, setScanned] = useState<ScanResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const libraryInput = useRef<HTMLInputElement>(null);
 
+  // Revoke whatever is still queued if the screen goes away (e.g. browser Forward).
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
+  useEffect(() => () => revoke(queueRef.current), []);
+
   const addFiles = (input: HTMLInputElement) => {
-    const files = Array.from(input.files ?? []);
+    const added = Array.from(input.files ?? []).map((file) => ({
+      file,
+      previewUrl: isHeic(file) ? null : URL.createObjectURL(file),
+    }));
     input.value = ""; // so picking the same file again still fires onChange
-    setQueue((q) => [
-      ...q,
-      ...files.map((file) => ({
-        file,
-        previewUrl: isHeic(file) ? null : URL.createObjectURL(file),
-      })),
-    ]);
+    setError(null);
+    setQueue((q) => [...q, ...added]);
   };
 
   const removePhoto = (index: number) => {
-    const url = queue[index].previewUrl;
-    if (url) URL.revokeObjectURL(url);
+    revoke([queue[index]]);
+    setError(null);
     setQueue((q) => q.filter((_, i) => i !== index));
   };
 
   const handleScan = async () => {
     setLoading(true);
     setError(null);
-    try {
-      const results = await Promise.all(queue.map((q) => scanImage(q.file)));
-      const { items, total_boxes } = mergeResults(results);
-      for (const q of queue) if (q.previewUrl) URL.revokeObjectURL(q.previewUrl);
+    const settled = await Promise.allSettled(queue.map((q) => scanImage(q.file)));
+    const { results, failed, error } = splitSettled(queue, settled);
+    const allScanned = [...scanned, ...results];
+    revoke(queue.filter((q) => !failed.includes(q)));
+    setLoading(false);
+    if (failed.length === 0) {
+      const { items, total_boxes } = mergeResults(allScanned);
       setQueue([]);
+      setScanned([]);
       onResults(items, total_boxes);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      setError(`Failed to process images: ${message}`);
-    } finally {
-      setLoading(false);
+      return;
     }
+    setQueue(failed);
+    setScanned(allScanned);
+    setError(
+      `Failed to process ${failed.length} of ${queue.length} photos: ${error}. ` +
+        "Scan again to retry them.",
+    );
   };
 
   return (
@@ -116,10 +133,16 @@ export default function CameraScreen({ onResults }: Props) {
           <button className="btn btn-text" onClick={() => libraryInput.current?.click()}>
             Choose from Library
           </button>
-          {queue.length > 0 && (
+          {queue.length > 0 ? (
             <button className="btn btn-scan" onClick={handleScan}>
               Scan {queue.length} Photo{queue.length !== 1 ? "s" : ""}
             </button>
+          ) : (
+            scanned.length > 0 && (
+              <button className="btn btn-scan" onClick={handleScan}>
+                Show Results
+              </button>
+            )
           )}
         </>
       )}
