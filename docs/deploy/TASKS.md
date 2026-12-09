@@ -84,6 +84,7 @@ which doesn't exist on Amplify, and an HTTPS page can't call an `http://` backen
 | Container port        | `8000`                                                                   |
 | IAM roles             | `snapscan-task-role`, `snapscan-execution-role`, `snapscan-github-deploy-role`    |
 | GitHub repo variables | `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `ECR_REPOSITORY`, `ECS_SERVICE_ARN` |
+| Amplify app           | `snap-and-scan` in us-west-2; builds `master` on every push (`amplify.yml`, app root `web/`) |
 
 **Unverified Express Mode details:** the health-check, port, env-var and min-task fields, and the exact CLI
 command to update a service's image, still need checking (card P2). If you need one and P2's notes

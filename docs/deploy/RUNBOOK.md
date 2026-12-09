@@ -3,7 +3,7 @@
 Step-by-step console instructions for the "You" cards in [TASKS.md](TASKS.md): **A1 → A2 → A3 → C2 → L2 → L3 → L4**.
 The paste-ready JSON lives in [infrastructure/policies/](../../infrastructure/policies/).
 
-- **Region:** every step is in **us-west-2 (Oregon)**. Check the region picker (top right) before each step. IAM is global, so the picker doesn't matter there.
+- **Region:** every step is in **us-west-2 (Oregon)**, including Amplify (the app is `snap-and-scan`). Check the region picker (top right) before each step. IAM is global, so the picker doesn't matter there.
 - **Placeholders:** replace these before you paste. Never commit the real values; the repo is public.
 
   | Placeholder    | What it is                                    | Where it comes from |
