@@ -13,6 +13,9 @@ function CropImage({ url }: { url: string }) {
 export default function CropGallery({ productName, cropUrls, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
+  // A click only counts as a backdrop click if it also started on the
+  // backdrop, so dragging an image off the sheet doesn't close it.
+  const pressedBackdrop = useRef(false);
 
   useEffect(() => {
     const d = dialog.current;
@@ -24,8 +27,11 @@ export default function CropGallery({ productName, cropUrls, onClose }: Props) {
       ref={dialog}
       className="gallery"
       onClose={onClose} // fires on Escape and on d.close()
+      onPointerDown={(e) => {
+        pressedBackdrop.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.close(); // backdrop
+        if (pressedBackdrop.current && e.target === e.currentTarget) e.currentTarget.close();
       }}
     >
       <div className="gallery-header">
