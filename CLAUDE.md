@@ -8,8 +8,10 @@ Snap and Scan (SNS for short; formerly Project Theia) is an inventory scanning a
 
 ## Last Session
 
-**Date:** 2026-12-07  
-**Note:** Renamed the project from Project Theia to Snap and Scan. Machine names (AWS resources, env vars, worktree folders) use the `snapscan` prefix, which avoids confusion with Amazon SNS. The GitHub repo is `SanAdams/snap-and-scan`, and the worktree-hook escape hatch is now `SNAPSCAN_ALLOW_MAIN_EDIT`.
+**Date:** 2026-12-09  
+**Note:** Replaced the Expo app (`mobile/`) with a web-only Vite + React app in `web/` (PR #12; the old app is at tag `expo-app-last`). Moved Amplify hosting to a new `snap-and-scan` app in us-west-2 and deleted the old us-east-1/us-east-2 apps, their webhooks and the `projecttheia.dev` hosted zone. Still open: the manual checks from PR #12 (real iPhone `.heic`, phone camera, Ctrl+Shift+B), and `pytest` is missing from the local backend venv (`pip install -r requirements.txt`).
+
+Earlier (2026-12-07): renamed the project from Project Theia to Snap and Scan. Machine names (AWS resources, env vars, worktree folders) use the `snapscan` prefix, which avoids confusion with Amazon SNS. The GitHub repo is `SanAdams/snap-and-scan`, and the worktree-hook escape hatch is now `SNAPSCAN_ALLOW_MAIN_EDIT`.
 
 ## Setup Commands
 
