@@ -1,6 +1,6 @@
 $procs = Get-WmiObject Win32_Process | Where-Object {
     ($_.Name -eq 'python.exe' -and $_.CommandLine -like '*uvicorn*') -or
-    ($_.Name -eq 'node.exe'   -and ($_.CommandLine -like '*expo*' -or $_.CommandLine -like '*metro*'))
+    ($_.Name -eq 'node.exe'   -and $_.CommandLine -like '*vite*')
 }
 
 if ($procs) {

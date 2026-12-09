@@ -122,14 +122,15 @@ Aggregates matched products by `cic_code` (Counter), returns:
 
 ---
 
-## Mobile Client
+## Web Client
 
-**Files:** `mobile/src/screens/CameraScreen.tsx`, `mobile/src/services/api.ts`
+**Files:** `web/src/screens/CameraScreen.tsx`, `web/src/lib/api.ts`
 
-- Android: reads `EXPO_PUBLIC_API_URL` from `.env`, sends multipart POST via axios.
-- Web: uses native `fetch`, derives API base URL from `window.location.hostname:8000` (axios has adapter issues with FormData in Metro bundle).
+- Uploads each photo as a multipart POST with `fetch`. The base URL is `VITE_API_URL` when set, else `http://<page hostname>:8000`.
+- HEIC photos are sent unchanged; the backend converts them. `withImageType` (`web/src/lib/uploadFile.ts`) labels `.heic` files that Windows browsers send with no type.
+- Results from several photos are merged by CIC code (`web/src/lib/mergeResults.ts`).
 
-Results are displayed in `mobile/src/screens/ResultsScreen.tsx` with product name and CIC code.
+Results are displayed in `web/src/screens/ResultsScreen.tsx` (product name, CIC code, barcode, count; crops in `web/src/components/CropGallery.tsx`).
 
 ---
 
