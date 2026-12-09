@@ -21,6 +21,11 @@ describe("history helpers", () => {
     assert.equal(readResults({ screen: "camera" }), null);
   });
 
+  test("entry without the current version → null (saved by an older deploy)", () => {
+    assert.equal(readResults({ screen: "results", items, total: 5 }), null);
+    assert.equal(readResults({ ...resultsState(items, 5), v: 0 }), null);
+  });
+
   test("malformed results → null", () => {
     assert.equal(readResults({ screen: "results", items: "nope", total: 1 }), null);
     assert.equal(readResults({ screen: "results", items }), null);

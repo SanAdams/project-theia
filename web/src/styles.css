@@ -238,7 +238,8 @@ button:disabled {
 
 .table-wrap {
   flex: 1;
-  min-height: 0;
+  /* Floor for short screens (phone landscape): .app-main scrolls instead. */
+  min-height: 160px;
   margin-bottom: 12px;
   overflow: auto;
   border-radius: 12px;
