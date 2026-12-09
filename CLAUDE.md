@@ -21,12 +21,13 @@ pip install -r requirements.txt
 cp .env.example .env  # Add AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION
 uvicorn main:app --reload --host 0.0.0.0
 
-# Mobile (run from mobile/)
+# Web (run from web/)
 npm install
-npx expo start
+npm run dev        # add -- --host to reach it from a phone on the LAN
+npm test           # Node's built-in test runner
 ```
 
-The VS Code task **Ctrl+Shift+B** (Start Snap and Scan) launches both services sequentially, stopping any existing processes first. `backend/scripts/stop.ps1` handles the teardown.
+The VS Code task **Ctrl+Shift+B** (Start Snap and Scan, in the committed `.vscode/tasks.json`) stops any running services, then starts the backend and the web app. `backend/scripts/stop.ps1` handles the teardown.
 
 ## Test data
 
@@ -92,45 +93,32 @@ Parser: `backend/scripts/parse_products.py` regenerates from `Order Inventory Gu
 
 Images are compressed to under 5 MB before being sent to Rekognition (`image_processor.py`).
 
-### Mobile (`mobile/`)
+### Web (`web/`)
 
-React Native/Expo app (Android-first, web also works). Key files:
+Vite + React + TypeScript, plain CSS, no router. Key files:
 
-- `App.tsx` — navigation setup and `InventoryItem` type
-- `src/screens/CameraScreen.tsx` — image picker, triggers scan
-- `src/screens/ResultsScreen.tsx` — displays matched products with CIC codes
-- `src/services/api.ts` — scan API call; web path uses native `fetch` directly (axios has adapter issues with FormData in the Metro bundle); API base URL on web is derived from `window.location.hostname:8000`
+- `src/App.tsx` — header and screen switch. Navigation uses the browser history API: scan results are stored in `history.state`, so back/forward and refresh work.
+- `src/screens/CameraScreen.tsx` — file inputs (camera / library), photo queue, triggers scan
+- `src/screens/ResultsScreen.tsx` — paginated results table; `src/components/CropGallery.tsx` — crop photos in a `<dialog>`
+- `src/lib/api.ts` — scan upload via `fetch`; `resolveAssetUrl` builds every backend image URL
+- `src/lib/*.ts` — pure logic (`apiConfig`, `mergeResults`, `uploadFile`, `history`), tested with `npm test`
 
-Mobile `.env`:
+Optional `web/.env` (Vite bakes `VITE_*` in at build time):
 
 ```
-EXPO_PUBLIC_API_URL=http://<machine-ip>:8000
+VITE_API_URL=https://<backend>   # unset → http://<page hostname>:8000
+VITE_API_KEY=<key>               # sent as X-API-Key when set
 ```
 
-Used by the native (Android) path only. The web client always connects to port 8000 on whatever host served the app.
+HEIC photos are uploaded unchanged and converted by the backend; `withImageType` labels the untyped `.heic` files Windows browsers produce.
+
+Native mobile is paused; the last Expo app is at git tag `expo-app-last`.
 
 ## Debugging
 
 When debugging upload or connectivity failures, **validate `.env` first**: ping or curl every configured host and IP before looking at any code. A stale IP is a common silent failure mode.
 
 Backend logs are verbose by design: every DetectText detection, spatial group, top-5 fuzzy match scores, and final result are logged to INFO. Watch the Backend terminal during scans to diagnose matching issues.
-
-## React Native Web layout gotchas (this app runs on web AND native)
-
-Yoga (native) and CSS (web) resolve flexbox differently. Code that is
-correct on iOS/Android can silently break in the browser:
-
-- `flex: 1` maps to CSS `flex: 1 1 0%`. flex-basis:0% **overrides
-  `height`** on the main axis in CSS (Yoga honors height). If an element
-  needs an explicit height on web, also set `flexBasis: "auto"`.
-- CSS flex children default to `min-height: auto` and won't shrink below
-  content size. Yoga defaults to 0. Scrollable flex children need
-  `minHeight: 0` to scroll internally on web.
-- Expo's web template sets `body { overflow: hidden }`. Overflowing
-  content is CLIPPED with no scrollbar — invisible elements may be
-  rendering fine, just below the fold.
-- Prefer `maxHeight` as a hard cap when bounding screens on web;
-  flex-grow cannot exceed it regardless of the ancestor chain.
 
 ## Debugging protocol for layout/visibility bugs
 
@@ -140,9 +128,9 @@ Do NOT propose a fix until you have measurements. In order:
    tag to on-screen text + a module-level console.log. If it doesn't
    appear, stop — fix the build/import, not the layout.
 2. Log the inputs (dimensions, item counts, computed values) and add
-   `onLayout` probes to each structural element. Compare INTENDED size
+   `getBoundingClientRect` / `ResizeObserver` probes to each structural element. Compare INTENDED size
    vs RESOLVED size — the first mismatch names the culprit.
-3. On web, check the DOM: clientHeight vs scrollHeight and computed
+3. Check the DOM: clientHeight vs scrollHeight and computed
    overflow on html/body/#root.
 4. Only then propose a fix, and state which measurement it explains.
 
