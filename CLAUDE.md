@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Project Theia is an inventory scanning app that uses computer vision to count products in commercial freezers. Users photograph boxes, AWS Rekognition performs OCR on box labels, and fuzzy matching identifies products with counts.
+Snap and Scan (SNS for short; formerly Project Theia) is an inventory scanning app that uses computer vision to count products in commercial freezers. Users photograph boxes, AWS Rekognition performs OCR on box labels, and fuzzy matching identifies products with counts.
 
 ## Last Session
 
-**Date:** 2026-10-17  
-**Note:** Added 8 tests for the /scan router (backend/tests/test_inventory_router.py) with Rekognition and file output faked out, and set up a pre-commit hook that runs pytest before each commit; added httpx and pre-commit to requirements-dev.txt. All 15 tests pass. Next: confirm a failing test actually blocks a commit, then verify the crop gallery in the running app on web and mobile.
+**Date:** 2026-12-07  
+**Note:** Renamed the project from Project Theia to Snap and Scan. Machine names (AWS resources, env vars, worktree folders) use the `snapscan` prefix, which avoids confusion with Amazon SNS. The GitHub repo is `SanAdams/snap-and-scan`, and the worktree-hook escape hatch is now `SNAPSCAN_ALLOW_MAIN_EDIT`.
 
 ## Setup Commands
 
@@ -26,7 +26,7 @@ npm install
 npx expo start
 ```
 
-The VS Code task **Ctrl+Shift+B** (Start Theia) launches both services sequentially, stopping any existing processes first. `backend/scripts/stop.ps1` handles the teardown.
+The VS Code task **Ctrl+Shift+B** (Start Snap and Scan) launches both services sequentially, stopping any existing processes first. `backend/scripts/stop.ps1` handles the teardown.
 
 ## Test data
 
@@ -39,11 +39,11 @@ The real-photo eval photos (`backend/eval/images/`) and the photo library (`back
 Several Claude sessions may be open on this repo at once. They share the same files and git state, so never edit in the main checkout.
 
 1. At the start of a task that edits files, run `git worktree list` and `git branch --show-current`. If you are in the main checkout, do not edit there.
-2. Create your own worktree off the latest master in a sibling folder: `git fetch && git worktree add -b deploy/<card-id>-<slug> ../theia-<card-id> origin/master`. Work only inside it.
+2. Create your own worktree off the latest master in a sibling folder: `git fetch && git worktree add -b deploy/<card-id>-<slug> ../snapscan-<card-id> origin/master`. Work only inside it.
 3. Before starting a card, check nobody has it: `git branch -a` and `gh pr list`. If a branch or PR for the card exists, stop and tell the user.
 4. Never run `git checkout` or `git switch` in a folder you did not create, and never edit or revert uncommitted changes you did not make.
 5. Gitignored files (`.env`, eval photos) do not exist in a new worktree; see "Test data".
-6. When your PR is merged, remove your worktree: `git worktree remove ../theia-<card-id>`.
+6. When your PR is merged, remove your worktree: `git worktree remove ../snapscan-<card-id>`.
 
 ## Architecture
 

@@ -11,7 +11,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:SanAdams/project-theia:ref:refs/heads/master"
+          "token.actions.githubusercontent.com:sub": "repo:SanAdams/snap-and-scan:ref:refs/heads/master"
         }
       }
     }

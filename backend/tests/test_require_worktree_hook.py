@@ -58,7 +58,7 @@ def test_fixture_ignores_git_env_leaked_from_a_commit_hook(tmp_path, monkeypatch
 
 
 def run_hook(payload, env_extra=None, raw=None):
-    env = {k: v for k, v in _clean_env().items() if k != "THEIA_ALLOW_MAIN_EDIT"}
+    env = {k: v for k, v in _clean_env().items() if k != "SNAPSCAN_ALLOW_MAIN_EDIT"}
     env.update(env_extra or {})
     return subprocess.run(
         [sys.executable, str(HOOK)],
@@ -105,7 +105,7 @@ def test_allows_file_outside_any_git_repo(tmp_path):
 
 def test_override_env_var_allows_main_checkout(repo):
     main, _ = repo
-    result = run_hook(edit(main / "app.py"), env_extra={"THEIA_ALLOW_MAIN_EDIT": "1"})
+    result = run_hook(edit(main / "app.py"), env_extra={"SNAPSCAN_ALLOW_MAIN_EDIT": "1"})
     assert result.returncode == 0
 
 

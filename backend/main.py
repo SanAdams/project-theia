@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Project Theia API", lifespan=lifespan)
+app = FastAPI(title="Snap and Scan API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

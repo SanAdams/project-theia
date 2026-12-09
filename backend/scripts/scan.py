@@ -1,5 +1,5 @@
 """
-Run the Theia scan pipeline directly against one or more images.
+Run the Snap and Scan pipeline directly against one or more images.
 No server required — calls AWS Rekognition directly.
 
 Usage (from backend/):
