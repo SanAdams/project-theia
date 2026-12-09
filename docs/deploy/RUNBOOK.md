@@ -208,10 +208,10 @@ Steps:
 2. **Amplify → your app → Hosting → Environment variables** (or App settings) → **Manage variables**:
 
    ```text
-   EXPO_PUBLIC_WEB_API_URL=<SERVICE_URL>
-   EXPO_PUBLIC_API_KEY=<key from A4>
+   VITE_API_URL=<SERVICE_URL>
+   VITE_API_KEY=<key from A4>
    ```
-3. Expo bakes these in at build time, so rebuild: **master → Redeploy this version** (or push any commit).
+3. Vite bakes these in at build time, so rebuild: **master → Redeploy this version** (or push any commit).
 4. Check: the build is green, and the site loads after the password prompt.
 
 Next: L5 (end-to-end and security checks) in TASKS.md.

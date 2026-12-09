@@ -14,7 +14,7 @@ Inventory scanning powered by computer vision. Point your Android phone at a fre
 
 ```
 snap-and-scan/
-├── mobile/         # React Native (Expo) app — Android-first, iOS-ready
+├── web/            # React + Vite web app
 ├── backend/        # Python FastAPI backend
 └── infrastructure/ # AWS setup notes
 ```
@@ -23,8 +23,7 @@ snap-and-scan/
 
 - AWS account with Rekognition access
 - Python 3.11+
-- Node.js 18+
-- Expo Go app on your Android device (for development)
+- Node.js 22.18+
 
 ## Backend setup
 
@@ -38,15 +37,15 @@ cp .env.example .env       # fill in your AWS credentials
 uvicorn main:app --reload
 ```
 
-## Mobile setup
+## Web setup
 
 ```bash
-cd mobile
+cd web
 npm install
-npx expo start
+npm run dev
 ```
 
-Scan the QR code with Expo Go on your Android device, or press `a` to open in an Android emulator.
+Open the printed `Local:` URL. To use it from a phone on the same network, run `npm run dev -- --host` and open the `Network:` URL; the app calls the backend on port 8000 of the same host.
 
 ## Product normalization
 

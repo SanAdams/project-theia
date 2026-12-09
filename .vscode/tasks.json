@@ -1,0 +1,56 @@
+{
+  // Ctrl+Shift+B runs "Start Snap and Scan": stops anything already running,
+  // then starts the backend and the web app in their own terminals.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Snap and Scan",
+      "dependsOn": ["Stop Snap and Scan", "Backend", "Web"],
+      "dependsOrder": "sequence",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Stop Snap and Scan",
+      "type": "shell",
+      "command": "powershell -ExecutionPolicy Bypass -File backend/scripts/stop.ps1",
+      "options": { "cwd": "${workspaceFolder}" },
+      "presentation": { "reveal": "silent", "panel": "shared" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend",
+      "type": "shell",
+      "command": "venv\\Scripts\\python.exe -m uvicorn main:app --reload --host 0.0.0.0",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "uvicorn",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "Will watch for changes|Started reloader",
+          "endsPattern": "Uvicorn running on|Application startup complete"
+        }
+      }
+    },
+    {
+      "label": "Web",
+      "type": "shell",
+      "command": "npm run dev -- --host",
+      "options": { "cwd": "${workspaceFolder}/web" },
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^__never_matches__$" },
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "vite",
+          "endsPattern": "ready in|Local:"
+        }
+      }
+    }
+  ]
+}
