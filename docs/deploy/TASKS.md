@@ -391,6 +391,8 @@ F3 · Add component tests for the results screens
 
 Labels: `Agent`, `Front end` · Depends on: none (do F1 then F2 in one session)
 
+> Superseded by the web rewrite: now web/src/lib/api.ts, VITE_API_URL / VITE_API_KEY.
+
 Description
 
 ```text
@@ -408,8 +410,6 @@ Files: mobile/src/services/api.ts
 Done when: npx tsc --noEmit and npm run build (from mobile/) pass; with neither var set, a local web scan works exactly as today.
 ```
 
-> Superseded by the web rewrite: now web/src/lib/api.ts, VITE_API_URL / VITE_API_KEY.
-
 Checklist
 
 ```text
@@ -423,6 +423,8 @@ PR opened and linked to this card
 ### F2 · Handle absolute image URLs in the results screens
 
 Labels: `Agent`, `Front end` · Depends on: F1 (same session)
+
+> Superseded by the web rewrite: now web/src/lib/api.ts, VITE_API_URL / VITE_API_KEY.
 
 Description
 
@@ -439,8 +441,6 @@ Files: mobile/src/services/api.ts, mobile/src/components/CropGalleryModal.tsx, m
 
 Done when: tsc and npm run build pass, and a local scan (relative /static URLs) still shows barcodes and the crop gallery on web.
 ```
-
-> Superseded by the web rewrite: now web/src/lib/api.ts, VITE_API_URL / VITE_API_KEY.
 
 Checklist
 
@@ -990,7 +990,7 @@ Checklist
 ```text
 .env.example
 infrastructure/README.md (DetectLabels)
-CLAUDE.md Deployment section + Mobile section
+CLAUDE.md Deployment section + Web section
 docs/ARCHITECTURE.md storage + debug flag
 PR opened and linked to this card
 ```

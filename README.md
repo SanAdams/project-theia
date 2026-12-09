@@ -1,10 +1,10 @@
 # Snap and Scan
 
-Inventory scanning powered by computer vision. Point your Android phone at a freezer full of boxes and get an instant tally by product.
+Inventory scanning powered by computer vision. Open the web app on your phone, point it at a freezer full of boxes and get an instant tally by product.
 
 ## How it works
 
-1. User photographs boxes in the freezer using the Android app
+1. User photographs boxes in the freezer using the web app
 2. Image is sent to the Python backend
 3. AWS Rekognition reads text labels on each box
 4. Labels are fuzzy-matched against a known product list to normalize OCR variations
