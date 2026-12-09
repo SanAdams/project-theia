@@ -101,7 +101,7 @@ describe("resolveWebApiBaseUrl", () => {
     for (const bad of ["abc.us-west-2.on.aws", "//x.com", "ftp://x.com"]) {
       assert.throws(
         () => resolveWebApiBaseUrl(bad, "localhost", FALLBACK),
-        /EXPO_PUBLIC_WEB_API_URL must start with http:\/\/ or https:\/\//,
+        /VITE_API_URL must start with http:\/\/ or https:\/\//,
         bad,
       );
     }
@@ -112,7 +112,7 @@ describe("missingWebApiUrlWarning", () => {
   test("https page without env URL: warns", () => {
     const msg = missingWebApiUrlWarning(undefined, "https:");
     assert.ok(msg);
-    assert.match(msg, /EXPO_PUBLIC_WEB_API_URL/);
+    assert.match(msg, /VITE_API_URL/);
   });
 
   test("https page with blank env URL: warns", () => {
@@ -127,7 +127,7 @@ describe("missingWebApiUrlWarning", () => {
     assert.equal(missingWebApiUrlWarning(undefined, "http:"), null);
   });
 
-  test("no protocol (native): no warning", () => {
+  test("no protocol: no warning", () => {
     assert.equal(missingWebApiUrlWarning(undefined, undefined), null);
   });
 });
@@ -217,7 +217,6 @@ describe("joinAssetUrl", () => {
     });
 
     test("trailing slashes on the base give a single slash", () => {
-      // Native uses EXPO_PUBLIC_API_URL raw, so a trailing slash is possible there.
       for (const base of ["http://10.0.0.2:8000/", "http://10.0.0.2:8000///"]) {
         assert.equal(
           joinAssetUrl("/static/a.jpg", base),

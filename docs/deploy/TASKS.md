@@ -1,7 +1,7 @@
 # Deploy backend to ECS Express Mode: task board
 
 This file covers moving the FastAPI backend to AWS ECS Express Mode (us-west-2) and connecting it to the
-Expo web app on Amplify. It is laid out for pasting into Trello. Every agent card is written to be used as
+web app on Amplify. It is laid out for pasting into Trello. Every agent card is written to be used as
 a Claude Code prompt on its own.
 
 ## How to load this into Trello
@@ -43,7 +43,7 @@ The code-block copy button on GitHub works well for steps 1–3.
 
 ## Shared context (agents: read this first)
 
-**Why:** the Expo web app is live on Amplify, but scanning fails. The web client calls `http://<hostname>:8000`,
+**Why:** the web app is live on Amplify, but scanning fails. The web client calls `http://<hostname>:8000`,
 which doesn't exist on Amplify, and an HTTPS page can't call an `http://` backend. The backend moves to
 **ECS Express Mode** in **us-west-2**, which runs a container image from ECR behind a managed HTTPS load balancer.
 
@@ -67,13 +67,12 @@ which doesn't exist on Amplify, and an HTTPS page can't call an `http://` backen
 | `ALLOWED_ORIGINS`       | `*`                                     | Comma-separated CORS origins; prod = the Amplify URL       |
 | `REKOGNITION_LOG_LEVEL` | `INFO`                                  | Existing                                                   |
 
-**Front-end env vars** (Expo inlines `EXPO_PUBLIC_*` at build time)
+**Front-end env vars** (Vite inlines `VITE_*` at build time)
 
 | Var                       | Used by      | Meaning                                                    |
 | ------------------------- | ------------ | ---------------------------------------------------------- |
-| `EXPO_PUBLIC_WEB_API_URL` | web only     | Backend base URL. Unset → today's `http://<hostname>:8000` |
-| `EXPO_PUBLIC_API_URL`     | native only  | Existing (LAN IP in `mobile/.env`). Unchanged              |
-| `EXPO_PUBLIC_API_KEY`     | web + native | Sent as `X-API-Key` when set                               |
+| `VITE_API_URL`            | web          | Backend base URL. Unset → `http://<hostname>:8000`         |
+| `VITE_API_KEY`            | web          | Sent as `X-API-Key` when set                               |
 
 **Fixed names**
 
@@ -392,6 +391,8 @@ F3 · Add component tests for the results screens
 
 Labels: `Agent`, `Front end` · Depends on: none (do F1 then F2 in one session)
 
+> Superseded by the web rewrite: now web/src/lib/api.ts, VITE_API_URL / VITE_API_KEY.
+
 Description
 
 ```text
@@ -423,6 +424,8 @@ PR opened and linked to this card
 
 Labels: `Agent`, `Front end` · Depends on: F1 (same session)
 
+> Superseded by the web rewrite: now web/src/lib/api.ts, VITE_API_URL / VITE_API_KEY.
+
 Description
 
 ```text
@@ -452,6 +455,8 @@ PR opened and linked to this card
 ### F3 · Add component tests for the results screens
 
 Labels: `Agent`, `Front end` · Depends on: F2 merged. Not on the critical path.
+
+> Superseded: the React Native app was replaced by web/ (React DOM). Logic is unit-tested in web/src/lib; add DOM component tests as a new card if needed.
 
 Description
 
@@ -883,11 +888,11 @@ Labels: `You`, `Launch` · Depends on: L2, F1–F2 merged, A6
 Description
 
 ```text
-Expo inlines EXPO_PUBLIC_* at build time, so the front end must be rebuilt after setting these.
+Vite inlines VITE_* at build time, so the front end must be rebuilt after setting these.
 
 Amplify → App settings → Environment variables:
-EXPO_PUBLIC_WEB_API_URL=<service URL, no trailing slash>
-EXPO_PUBLIC_API_KEY=<key from A4>
+VITE_API_URL=<service URL, no trailing slash>
+VITE_API_KEY=<key from A4>
 
 Then rebuild: Amplify → master → Redeploy this version (or push any commit).
 
@@ -898,8 +903,8 @@ Checklist
 
 ```text
 Confirm A6 (site password) is on
-Set EXPO_PUBLIC_WEB_API_URL
-Set EXPO_PUBLIC_API_KEY
+Set VITE_API_URL
+Set VITE_API_KEY
 Rebuild the master branch
 Site loads after password prompt
 ```
@@ -972,7 +977,7 @@ Read "Shared context" in docs/deploy/TASKS.md first.
 Do:
 - backend/.env.example: add IMAGES_BUCKET, PRESIGNED_URL_TTL, ENABLE_DEBUG_IMAGES, API_KEY, ALLOWED_ORIGINS (commented, with defaults) and set AWS_REGION=us-west-2.
 - infrastructure/README.md: the IAM policy must include rekognition:DetectLabels as well as DetectText (it currently lists only DetectText). Point to infrastructure/policies/ and docs/deploy/RUNBOOK.md.
-- CLAUDE.md: a "Deployment" section (Amplify front end + Express Mode backend, the pipeline, env vars on both sides, and that catalog edits deploy on push to master). Update the Mobile section: the web path now uses EXPO_PUBLIC_WEB_API_URL when set.
+- CLAUDE.md: a "Deployment" section (Amplify front end + Express Mode backend, the pipeline, env vars on both sides, and that catalog edits deploy on push to master). Update the Web section: VITE_API_URL / VITE_API_KEY on Amplify.
 - docs/ARCHITECTURE.md: the storage seam (local disk vs S3, presigned URLs) and the debug flag.
 
 Files: backend/.env.example, infrastructure/README.md, CLAUDE.md, docs/ARCHITECTURE.md
@@ -985,7 +990,7 @@ Checklist
 ```text
 .env.example
 infrastructure/README.md (DetectLabels)
-CLAUDE.md Deployment section + Mobile section
+CLAUDE.md Deployment section + Web section
 docs/ARCHITECTURE.md storage + debug flag
 PR opened and linked to this card
 ```

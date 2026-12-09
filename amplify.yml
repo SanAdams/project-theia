@@ -1,10 +1,12 @@
 version: 1
 applications:
-  - appRoot: mobile
+  - appRoot: web
     frontend:
       phases:
         preBuild:
           commands:
+            # Vite 8 needs Node >= 20.19; package.json engines asks for 22.18+.
+            - nvm install 22
             - npm ci
         build:
           commands:

@@ -1,6 +1,10 @@
+# Only this checkout's Vite server: other projects and other worktrees keep running.
+# npm launches it as ...\web\node_modules\.bin\..\vite\bin\vite.js, hence two checks.
+$webModules = (Resolve-Path "$PSScriptRoot\..\..\web").Path + '\node_modules\'
+
 $procs = Get-WmiObject Win32_Process | Where-Object {
     ($_.Name -eq 'python.exe' -and $_.CommandLine -like '*uvicorn*') -or
-    ($_.Name -eq 'node.exe'   -and ($_.CommandLine -like '*expo*' -or $_.CommandLine -like '*metro*'))
+    ($_.Name -eq 'node.exe'   -and $_.CommandLine -like "*$webModules*" -and $_.CommandLine -like '*vite*')
 }
 
 if ($procs) {

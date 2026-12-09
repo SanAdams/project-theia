@@ -1,10 +1,10 @@
 # Snap and Scan
 
-Inventory scanning powered by computer vision. Point your Android phone at a freezer full of boxes and get an instant tally by product.
+Inventory scanning powered by computer vision. Open the web app on your phone, point it at a freezer full of boxes and get an instant tally by product.
 
 ## How it works
 
-1. User photographs boxes in the freezer using the Android app
+1. User photographs boxes in the freezer using the web app
 2. Image is sent to the Python backend
 3. AWS Rekognition reads text labels on each box
 4. Labels are fuzzy-matched against a known product list to normalize OCR variations
@@ -14,7 +14,7 @@ Inventory scanning powered by computer vision. Point your Android phone at a fre
 
 ```
 snap-and-scan/
-├── mobile/         # React Native (Expo) app — Android-first, iOS-ready
+├── web/            # React + Vite web app
 ├── backend/        # Python FastAPI backend
 └── infrastructure/ # AWS setup notes
 ```
@@ -23,8 +23,7 @@ snap-and-scan/
 
 - AWS account with Rekognition access
 - Python 3.11+
-- Node.js 18+
-- Expo Go app on your Android device (for development)
+- Node.js 22.18+
 
 ## Backend setup
 
@@ -38,15 +37,15 @@ cp .env.example .env       # fill in your AWS credentials
 uvicorn main:app --reload
 ```
 
-## Mobile setup
+## Web setup
 
 ```bash
-cd mobile
+cd web
 npm install
-npx expo start
+npm run dev
 ```
 
-Scan the QR code with Expo Go on your Android device, or press `a` to open in an Android emulator.
+Open the printed `Local:` URL. To use it from a phone on the same network, run `npm run dev -- --host` and open the `Network:` URL; the app calls the backend on port 8000 of the same host.
 
 ## Product normalization
 
