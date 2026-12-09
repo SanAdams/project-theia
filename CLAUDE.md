@@ -114,6 +114,8 @@ HEIC photos are uploaded unchanged and converted by the backend; `withImageType`
 
 Native mobile is paused; the last Expo app is at git tag `expo-app-last`.
 
+Hosting: the Amplify app `snap-and-scan` in **us-west-2** builds `master` on every push (`amplify.yml`, app root `web/`, Node 22). If a merge doesn't trigger a build, check that the app's connected repository is `SanAdams/snap-and-scan`: after the GitHub repo rename, older apps kept the old URL and silently ignored pushes.
+
 ## Debugging
 
 When debugging upload or connectivity failures, **validate `.env` first**: ping or curl every configured host and IP before looking at any code. A stale IP is a common silent failure mode.
