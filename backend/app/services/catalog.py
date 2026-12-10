@@ -13,10 +13,20 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import boto3
+from botocore.config import Config
+from botocore.exceptions import ConnectionError as BotoConnectionError
+from botocore.exceptions import ConnectTimeoutError, ReadTimeoutError
 
 log = logging.getLogger(__name__)
 
 CATALOG_URI_ENV = "SNAPSCAN_CATALOG_S3_URI"
+
+# Fail fast: a slow S3 must not hold startup past the load balancer's health checks.
+_S3_CONFIG = Config(connect_timeout=5, read_timeout=10, retries={"max_attempts": 2})
+
+# Only network trouble falls back to the local copy. A bad URI, missing key,
+# denied access or invalid catalog is a configuration error and stops startup.
+TRANSIENT_ERRORS = (BotoConnectionError, ConnectTimeoutError, ReadTimeoutError)
 
 
 def parse_s3_uri(uri: str) -> Tuple[str, str]:
@@ -29,20 +39,28 @@ def parse_s3_uri(uri: str) -> Tuple[str, str]:
     return bucket, key
 
 
+def validate_catalog(data) -> None:
+    """Raise ValueError unless data is a non-empty list of products with a name."""
+    if not isinstance(data, list) or not data:
+        raise ValueError("catalog must be a non-empty JSON array")
+    for i, p in enumerate(data):
+        if not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"]:
+            raise ValueError(f"catalog entry {i} has no string 'name': {p!r}")
+
+
 def fetch_catalog(uri: str, dest: Path, s3_client=None) -> int:
     """Download the catalog at uri to dest and return its product count.
 
-    The body is validated as a JSON array before dest is replaced, so a bad
-    upload never overwrites a working local copy.
+    The body is validated before dest is replaced, so a bad upload never
+    overwrites a working local copy.
     """
     bucket, key = parse_s3_uri(uri)
     client = s3_client or boto3.client(
-        "s3", region_name=os.getenv("AWS_REGION", "us-east-1")
+        "s3", region_name=os.getenv("AWS_REGION", "us-east-1"), config=_S3_CONFIG
     )
     body = client.get_object(Bucket=bucket, Key=key)["Body"].read()
-    data = json.loads(body)
-    if not isinstance(data, list):
-        raise ValueError(f"catalog at {uri} is not a JSON array")
+    data = json.loads(body.decode("utf-8"))
+    validate_catalog(data)
     tmp = dest.with_suffix(".json.tmp")
     tmp.write_bytes(body)
     tmp.replace(dest)
@@ -52,9 +70,9 @@ def fetch_catalog(uri: str, dest: Path, s3_client=None) -> int:
 def sync_catalog_at_startup(dest: Path, s3_client=None) -> Optional[int]:
     """Fetch the catalog if SNAPSCAN_CATALOG_S3_URI is set.
 
-    If the download fails, the existing local copy is kept. If there is no
-    local copy either, raise: a backend with an empty catalog matches nothing
-    and would fail silently on every scan.
+    On a network error the existing local copy is kept. Anything else, and a
+    network error with no local copy, raises: a backend with a wrong or empty
+    catalog would fail silently on every scan.
     """
     uri = os.getenv(CATALOG_URI_ENV)
     if not uri:
@@ -69,7 +87,7 @@ def sync_catalog_at_startup(dest: Path, s3_client=None) -> Optional[int]:
         return None
     try:
         count = fetch_catalog(uri, dest, s3_client)
-    except Exception as e:
+    except TRANSIENT_ERRORS as e:
         if dest.exists():
             log.warning("Catalog download from %s failed (%s); using local copy", uri, e)
             return None

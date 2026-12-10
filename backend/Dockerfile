@@ -10,12 +10,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+# The startup catalog download (app/services/catalog.py) writes products.json
+# into /app, so the runtime user also owns that directory (not its files).
 # main.py mounts StaticFiles(directory="static"), which raises at startup if
 # the directory is missing. The scan router creates crops/ and debug/ under it,
 # so the runtime user must own it.
 RUN useradd --create-home --uid 1000 appuser \
     && mkdir -p static \
-    && chown -R appuser:appuser static
+    && chown -R appuser:appuser static \
+    && chown appuser:appuser /app
 
 USER appuser
 

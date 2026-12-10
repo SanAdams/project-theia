@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 EVAL_DIR = Path(__file__).parent
-BACKEND_DIR = EVAL_DIR.parent.parent
+BACKEND_DIR = EVAL_DIR.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
 from dotenv import load_dotenv

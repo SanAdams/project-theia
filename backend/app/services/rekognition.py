@@ -55,7 +55,7 @@ def _get_products() -> List[Product]:
         mtime = 0.0
     if _products is None or mtime != _products_mtime:
         try:
-            data = json.loads(PRODUCTS_PATH.read_text())
+            data = json.loads(PRODUCTS_PATH.read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
             data = []
         # Only stamp the mtime after a successful read so a failed read

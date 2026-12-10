@@ -2,6 +2,7 @@ import io
 import json
 
 import pytest
+from botocore.exceptions import ClientError, EndpointConnectionError
 
 from app.services import catalog
 
@@ -43,12 +44,16 @@ def test_fetch_writes_catalog(tmp_path):
     assert json.loads(dest.read_text()) == PRODUCTS
 
 
-def test_fetch_rejects_non_array_and_keeps_old_copy(tmp_path):
+@pytest.mark.parametrize(
+    "body",
+    [b'{"not": "a list"}', b"[]", b'["Ring Donut"]', b'[{"label": "x"}]', b'[{"name": ""}]'],
+)
+def test_fetch_rejects_bad_catalog_and_keeps_old_copy(tmp_path, body):
     dest = tmp_path / "products.json"
-    dest.write_text("[]")
+    dest.write_text("OLD")
     with pytest.raises(ValueError):
-        catalog.fetch_catalog("s3://b/k", dest, FakeS3(b'{"not": "a list"}'))
-    assert dest.read_text() == "[]"
+        catalog.fetch_catalog("s3://b/k", dest, FakeS3(body))
+    assert dest.read_text() == "OLD"
 
 
 def test_startup_skips_without_env(tmp_path, monkeypatch):
@@ -58,15 +63,36 @@ def test_startup_skips_without_env(tmp_path, monkeypatch):
     assert s3.calls == []
 
 
-def test_startup_failure_keeps_local_copy(tmp_path, monkeypatch):
+NETWORK_DOWN = EndpointConnectionError(endpoint_url="https://s3")
+ACCESS_DENIED = ClientError({"Error": {"Code": "AccessDenied"}}, "GetObject")
+
+
+def test_startup_network_error_keeps_local_copy(tmp_path, monkeypatch):
     monkeypatch.setenv(catalog.CATALOG_URI_ENV, "s3://b/k")
     dest = tmp_path / "p.json"
-    dest.write_text("[]")
-    assert catalog.sync_catalog_at_startup(dest, FakeS3(error=OSError("down"))) is None
-    assert dest.read_text() == "[]"
+    dest.write_text("OLD")
+    assert catalog.sync_catalog_at_startup(dest, FakeS3(error=NETWORK_DOWN)) is None
+    assert dest.read_text() == "OLD"
 
 
-def test_startup_failure_without_local_copy_raises(tmp_path, monkeypatch):
+def test_startup_network_error_without_local_copy_raises(tmp_path, monkeypatch):
     monkeypatch.setenv(catalog.CATALOG_URI_ENV, "s3://b/k")
     with pytest.raises(RuntimeError):
-        catalog.sync_catalog_at_startup(tmp_path / "p.json", FakeS3(error=OSError("down")))
+        catalog.sync_catalog_at_startup(tmp_path / "p.json", FakeS3(error=NETWORK_DOWN))
+
+
+@pytest.mark.parametrize(
+    "uri, s3, exc",
+    [
+        ("bucket/key", FakeS3(), ValueError),
+        ("s3://b/k", FakeS3(error=ACCESS_DENIED), ClientError),
+        ("s3://b/k", FakeS3(b"[]"), ValueError),
+    ],
+)
+def test_startup_config_errors_raise_even_with_local_copy(tmp_path, monkeypatch, uri, s3, exc):
+    monkeypatch.setenv(catalog.CATALOG_URI_ENV, uri)
+    dest = tmp_path / "p.json"
+    dest.write_text("OLD")
+    with pytest.raises(exc):
+        catalog.sync_catalog_at_startup(dest, s3)
+    assert dest.read_text() == "OLD"

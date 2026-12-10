@@ -18,6 +18,7 @@ Add cases with scripts/eval/capture.py or by editing scripts/eval/dataset.json.
 """
 
 import argparse
+import sys
 
 from rapidfuzz import fuzz
 
@@ -58,6 +59,8 @@ def main() -> None:
     allow_aws = not args.no_aws
 
     labeled, _ = load_catalog()
+    if not labeled:
+        sys.exit("No product catalog: run scripts/fetch_catalog.py first.")
     dataset = load_dataset()
     cases, skipped = build_cases(dataset, allow_aws=allow_aws)
 

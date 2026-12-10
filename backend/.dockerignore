@@ -11,3 +11,5 @@ Order Guide.pdf
 *.pdf
 Dockerfile
 .dockerignore
+products.json
+products.json.tmp
