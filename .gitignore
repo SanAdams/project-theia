@@ -33,8 +33,11 @@ dist/
 
 # Misc
 backend/tests/test_images/
-backend/Order Guide.pdf
 backend/static/*
 backend/eval/cache/
 backend/eval/images/
 dev stuff/
+# Product catalog: lives in S3 (scripts/fetch_catalog.py), never in this public repo
+backend/products.json
+backend/products.json.tmp
+backend/*.pdf

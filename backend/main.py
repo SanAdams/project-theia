@@ -7,6 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 from app.routers import inventory
+from app.services.catalog import sync_catalog_at_startup
+from app.services.rekognition import PRODUCTS_PATH
 
 load_dotenv()
 
@@ -25,6 +27,8 @@ async def lifespan(app: FastAPI):
     app_log.addHandler(handler)
     app_log.setLevel(log_level)
     app_log.propagate = False
+    # products.json is not in git; fetch it from S3 when SNAPSCAN_CATALOG_S3_URI is set.
+    sync_catalog_at_startup(PRODUCTS_PATH)
     yield
 
 

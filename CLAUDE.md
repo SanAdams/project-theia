@@ -35,6 +35,8 @@ The VS Code task **Ctrl+Shift+B** (Start Snap and Scan, in the committed `.vscod
 
 `pytest` (run from `backend/`) must pass on a fresh clone with no extra files. Unit tests build their own images in memory; do not make a test depend on a photo.
 
+Without `backend/products.json`, `test_eval_regression.py` skips (an empty catalog would pass trivially); fetch it with `scripts/fetch_catalog.py`.
+
 The real-photo eval photos (`backend/eval/images/`) and the photo library (`backend/tests/test_images/`) are gitignored because the repo is public. Without the eval photos, `test_eval_regression.py` still runs its text-only cases, warns about the skipped photos, and skips the recall comparison. To run the full gate, copy `backend/eval/images/` in from a checkout that has it (a fetch script from S3 is planned: card A7 in `docs/deploy/TASKS.md`). `backend/tests/test_images/` is for manual experiments only.
 
 ## Parallel sessions: one worktree per task
@@ -63,6 +65,8 @@ Matching is done by `_match_product`:
 - **Primary**: fuzzy match (rapidfuzz, 80% cutoff) against `product.label`
 
 `_products` is cached in memory but re-read automatically when `products.json`'s mtime changes — no restart needed after catalog edits.
+
+The catalog is **not in git** (the repo is public; `backend/products.json` is gitignored and was purged from history). With `SNAPSCAN_CATALOG_S3_URI=s3://bucket/key` set, `main.py` downloads it on startup (`app/services/catalog.py`), and `python scripts/fetch_catalog.py` fetches it for local dev. Never commit it, and never commit the order-guide PDFs it is parsed from.
 
 ### Product Catalog (`backend/products.json`)
 

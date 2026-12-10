@@ -26,9 +26,18 @@ MISSING_PHOTOS_HINT = (
 )
 
 
+MISSING_CATALOG_HINT = (
+    "backend/products.json is gitignored and missing on this checkout; run "
+    "scripts/fetch_catalog.py to get it. See the 'Test data' note in CLAUDE.md."
+)
+
+
 @pytest.fixture(scope="module")
 def production_run():
     labeled, _ = h.load_catalog()
+    if not labeled:
+        # With an empty catalog every case trivially passes, so skip instead.
+        pytest.skip(MISSING_CATALOG_HINT)
     cases, skipped = h.build_cases(h.load_dataset(), allow_aws=False)
     result = h.evaluate(
         cases, labeled, scorer=SCORER, scorer_name="production", cutoff=MATCH_CUTOFF

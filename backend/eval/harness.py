@@ -31,7 +31,7 @@ from app.services.rekognition import get_match_units, match_text
 
 CACHE_DIR = EVAL_DIR / "cache"
 DATASET_PATH = EVAL_DIR / "dataset.json"
-PRODUCTS_PATH = BACKEND_DIR / "products.json"
+PRODUCTS_PATH = rk.PRODUCTS_PATH
 
 # Matches flagged as "fragile" (a false positive waiting to happen as the catalog grows).
 THIN_MARGIN = 5.0

@@ -111,9 +111,9 @@ Labels: `You`, `Prep` · Depends on: none
 Description
 
 ```text
-The backend pipeline builds from git only, so uncommitted catalog edits never reach the deployed service. `backend/products.json` has uncommitted changes.
+Obsolete: products.json is no longer in git (the repo is public). The backend downloads it from SNAPSCAN_CATALOG_S3_URI at startup. Instead: upload backend/products.json to a private S3 key and set SNAPSCAN_CATALOG_S3_URI on the service.
 
-Done when: `git status` shows `backend/products.json` clean, either committed or discarded.
+Done when: the deployed backend logs "Downloaded N products from s3://..." on startup.
 ```
 
 Checklist
@@ -223,7 +223,7 @@ Context: ECS Express Mode runs a container image, so the backend needs a Dockerf
 
 Do:
 - backend/Dockerfile: python:3.12-slim. Install requirements.txt with --no-cache-dir. Copy the app. Create the static/ directory: main.py mounts StaticFiles(directory="static"), which raises at startup if it's missing. Run as a non-root user. EXPOSE 8000. CMD uvicorn main:app --host 0.0.0.0 --port 8000.
-- backend/.dockerignore: venv/, .env, __pycache__/, tests/, eval/, scripts/, static/*, "Order Guide.pdf", .pytest_cache/. products.json MUST be included.
+- backend/.dockerignore: venv/, .env, __pycache__/, tests/, eval/, scripts/, static/*, "Order Guide.pdf", .pytest_cache/. products.json is not in git: the container downloads it from SNAPSCAN_CATALOG_S3_URI at startup, so the task role needs s3:GetObject on that key.
 - GET /health in main.py returning {"status": "ok"}, with no auth and outside the /api/v1 router.
 
 Files: backend/Dockerfile (new), backend/.dockerignore (new), backend/main.py, backend/tests/ (new test for /health)
@@ -978,7 +978,7 @@ Read "Shared context" in docs/deploy/TASKS.md first.
 Do:
 - backend/.env.example: add IMAGES_BUCKET, PRESIGNED_URL_TTL, ENABLE_DEBUG_IMAGES, API_KEY, ALLOWED_ORIGINS (commented, with defaults) and set AWS_REGION=us-west-2.
 - infrastructure/README.md: the IAM policy must include rekognition:DetectLabels as well as DetectText (it currently lists only DetectText). Point to infrastructure/policies/ and docs/deploy/RUNBOOK.md.
-- CLAUDE.md: a "Deployment" section (Amplify front end + Express Mode backend, the pipeline, env vars on both sides, and that catalog edits deploy on push to master). Update the Web section: VITE_API_URL / VITE_API_KEY on Amplify.
+- CLAUDE.md: a "Deployment" section (Amplify front end + Express Mode backend, the pipeline, env vars on both sides, and that catalog edits are made by uploading products.json to SNAPSCAN_CATALOG_S3_URI and restarting the service). Update the Web section: VITE_API_URL / VITE_API_KEY on Amplify.
 - docs/ARCHITECTURE.md: the storage seam (local disk vs S3, presigned URLs) and the debug flag.
 
 Files: backend/.env.example, infrastructure/README.md, CLAUDE.md, docs/ARCHITECTURE.md

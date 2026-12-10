@@ -49,7 +49,7 @@ Open the printed `Local:` URL. To use it from a phone on the same network, run `
 
 ## Product normalization
 
-The backend fuzzy-matches detected labels against a known product list (`backend/products.json`) to handle OCR typos and casing variations. Populate that file with your canonical product names before scanning.
+The backend fuzzy-matches detected labels against a known product list (`backend/products.json`) to handle OCR typos and casing variations. The catalog is not in this repo. Create your own `backend/products.json` (an array of `{"name", "CIC Code", "label"}` objects), or set `SNAPSCAN_CATALOG_S3_URI=s3://bucket/key` in `backend/.env` and run `python scripts/fetch_catalog.py`. When that variable is set, the backend also downloads the catalog on startup.
 
 ## AWS setup
 

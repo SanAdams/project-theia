@@ -84,7 +84,7 @@ When Stage 2 returns no regions, `_match_full_image` calls `detect_text` on the 
 
 Logs the top-5 fuzzy scores for every lookup at INFO level — useful for diagnosing why a product did or didn't match.
 
-**Product catalog:** `backend/products.json` — loaded on first call, then hot-reloaded whenever the file's mtime changes (no server restart needed).
+**Product catalog:** `backend/products.json`, which is gitignored. When `SNAPSCAN_CATALOG_S3_URI` is set, the backend downloads it from S3 on startup (`app/services/catalog.py`); `scripts/fetch_catalog.py` does the same for local dev. It is loaded on first call, then hot-reloaded whenever the file's mtime changes (no server restart needed).
 
 ---
 
