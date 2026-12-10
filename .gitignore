@@ -38,3 +38,4 @@ backend/static/*
 backend/eval/cache/
 backend/eval/images/
 dev stuff/
+backend/products.json
